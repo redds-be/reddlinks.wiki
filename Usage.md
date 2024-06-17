@@ -75,7 +75,7 @@ The output is going to look like that:
 Now, if we try to access it without giving a password, we are going to be denied access with a page asking for the password. You can provide the password along with request to access the protect link:
 
 ```console
-curl -X GET https://ls.redds.be/ag4vb~ -H 'Content-Type: application/json' -d '{"password":"secret"}'
+$ curl -X GET https://ls.redds.be/ag4vb~ -H 'Content-Type: application/json' -d '{"password":"secret"}'
 ```
 
 The Available parameters for link shortening are:
