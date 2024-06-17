@@ -18,12 +18,14 @@ Every needed information about using the front-facing website is present on the 
 
 ## Installation
 
-This section describes the installation and configuration steps needed to deploy reddlinks:
+This section describes the installation and configuration steps needed to deploy reddlinks.
 
-- [Binary Release]()
-- [Go Install]()
-- [From Source]()
-- [Docker]()
+Before installing reddlinks, you should [set up the environment](https://github.com/redds-be/reddlinks/wiki/Installation#setting-up-the-environment).
+
+- [Binary Release](https://github.com/redds-be/reddlinks/wiki/Installation#binary-release)
+- [Go Install](https://github.com/redds-be/reddlinks/wiki/Installation#go-install)
+- [From Source](https://github.com/redds-be/reddlinks/wiki/Installation#from-source)
+- [Docker Compose](https://github.com/redds-be/reddlinks/wiki/Installation#docker-compose)
 
 ## Developer Documentation
 

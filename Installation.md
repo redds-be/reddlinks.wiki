@@ -1,0 +1,104 @@
+## Setting up the environment
+
+Reddlinks is configured through environment variables, check `.env.example` for more details, if you are using docker, please check `docker/.env.example`. Reddlinks looks up for a `.env` file in its working directory, if there is none, it will take the variables from the current environment, here is a basic description of the needed variables, they are all required unless specified otherwise:
+- `REDDLINKS_LISTEN_ADDR=<ipv4/ipv6>:<port>`: Address and port on which the server will be listening on.
+- `REDDLINKS_DEF_SHORT_LENGTH=<default length>`: Default length of a shortened path.
+- `REDDLINKS_MAX_SHORT_LENGTH=<default max length>`: Default max length of a shortened path (Can't be changed after first run).
+- `REDDLINKS_MAX_CUSTOM_SHORT_LENGTH=<default max custom short length>`: Default max length of a customized short path.
+- `REDDLINKS_DEF_EXPIRY_TIME=<default expiry time in minutes>`: Default expiry time of a shortened link.
+- `REDDLINKS_INSTANCE_NAME=<name>`: Name of the instance (names with spaces aren't rendered properly).
+- `REDDLINKS_INSTANCE_URL=<http/https>://<sub.domain.tld>:<port>/`: Public FQDN of the instance, protocol and trailing / are mandatory.
+- `REDDLINKS_CONTACT_EMAIL=<email address>`: *Optional* Contact email address, an obfuscated format is recommended.
+- `REDDLINKS_DB_TYPE=<db type>`: Type/Name of the database engine, can only be `postgres` or `sqlite`
+- `REDDLINKS_DB_USERNAME=<username>`: postgres only, this is the username of the user that has read/write permissions on the database.
+- `REDDLINKS_DB_PASSWORD=<password>`: postgres only, this the password of the user that has read/write permissions on the database. 
+- `REDDLINKS_DB_HOST=<host>`: postgres only, this the host on which postgres is running on, on a default install of postgres running on the same machine, it should be `localhost:5432`.
+- `REDDLINKS_DB_NAME=<db name>`: postgres only, this the name of the database on which the user has read/write permission on.
+- `REDDLINKS_DB_STRING<db string>`: If you are using postgres, uncomment it and leave it as it is as it will use the previously mentioned variables, although you can modify it if you want to use a socket instead of disable ssl. If you are using sqlite, just give the path of the database.
+- `REDDLINKS_TIME_BETWEEN_DB_CLEANUPS=<time in minutes>`: This the time in minutes between each database cleanup, a longer time is better for performances but that means expired link would stay longer in the database than it should. And honestly, it doesn't cost that much resources unless you have the world's biggest database running on the world's worst computer.
+
+## Binary Release
+
+You should read the section about [setting up the environment](#setting-up-the-environment) before continuing.
+
+🚧 WIP 🚧
+
+## Go Install
+
+You should read the section about [setting up the environment](#setting-up-the-environment) before continuing.
+
+If you want to install reddlinks using the Go command line, you can do:
+
+```console
+$ go install github.com/redds-be/reddlinks 
+```
+
+## From Source
+
+You should read the section about [setting up the environment](#setting-up-the-environment) before continuing.
+
+This section describes the steps for compiling and install reddlinks from source.
+
+### GNU make
+
+If you want to use the `makefile`, you can execute `make` in the root directory of the repository:
+
+```console
+$ make
+```
+
+The binary will be inside the `build/` directory.
+
+### Go Build
+
+If you want to use `go build` to compile reddlinks:
+
+```console
+$ go build -ldflags="-X 'main.Version=$(git describe --tags)'"
+```
+
+The binary will be placed inside the root directory of the repository.
+
+>Note: You can omit `-ldflags="-X 'main.Version=$(git describe --tags)'"` from the command, however, you won't get the proper version to display on the main page.
+
+## Docker Compose
+
+You should read the section about [setting up the environment](#setting-up-the-environment) before continuing. In this instance, you should use `docker/.env.example` as a basis for your configuration. If there's a `.env` file in the `docker/` directory, it will be loaded by the default `docker-compose.yml` file.
+
+This section describes how you can deploy reddlinks using `docker compose`. Please note that it is recommended to use postgres.
+
+### Official Image
+
+🚧 WIP 🚧
+
+### Dockerfile
+
+By default, the docker-compose file uses the port 8080 (- "8080:8080"), feel free to change it for a more convenient one.
+/!\ Only change the first part of the ports statement (ex: "8081:8080").
+
+To build and run reddlinks using `docker compose`, change directory to `docker/` and run:
+
+```console
+docker compose build --build-arg tag_version=$(git describe --tags)
+docker compose up
+```
+
+> Note: You could only use `docker compose up` if you don't want to display the version information.
+
+You can also use the `-d` option to run reddlinks as a daemon:
+
+```console
+docker compose build --build-arg tag_version=$(git describe --tags)
+docker compose up -d
+```
+
+> Note: You could only use `docker compose up -d` if you don't want to display the version information.
+
+In case of errors, you can use `docker compose logs -f` to see the logs (it is recommended to use it when you start reddlinks for the first time to see if everything works):
+
+```console
+docker compose build --build-arg tag_version=$(git describe --tags)
+docker compose up -d && docker compose logs -f
+```
+
+> Note: You could only use `docker compose up -d && docker compose logs -f` if you don't want to display the version information.
