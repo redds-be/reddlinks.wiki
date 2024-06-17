@@ -34,3 +34,544 @@ stored in [embeddedStatic] (containing the 'static/' dir) are parsed using
 template.Must. At then end, an adapter for the internal HTTP package is
 created using http.NewAdapter, lastly, the HTTP server gets started using
 http.Run.
+
+## Package env
+
+Package env is used to get and check env variables from .env or exported env
+variables.
+
+VARIABLES
+
+```go
+var (
+	ErrEmpty                = errors.New("can't be empty")
+	ErrRead                 = errors.New("couldn't be read")
+	ErrNotChecked           = errors.New("couldn't be checked")
+	ErrInvalid              = errors.New("is invalid")
+	ErrInvalidOrUnsupported = errors.New("is invalid or unsupported")
+	ErrNullOrNegative       = errors.New("can't be null or negative")
+	ErrSuperior             = errors.New("can't be superior to")
+	ErrInferior             = errors.New("can't be inferior to")
+)
+```
+Define all the errors for the env package.
+
+ErrEmpty defines an error for empty variables, ErrRead defines an error
+for variables that couldn't be read, ErrNotChecked defines an error for
+variables where a value couldn't be checked, ErrInvalid defines an error
+for variables where a value is invalid, ErrInvalidOrUnsupported defines
+an error for variables where a value is either invalid or unsupported,
+ErrNullOrNegative defines an error for variables where a value is either
+null or negative, ErrSuperior defines an error for variables where a value
+can't be superior to another one, ErrInferior defines an error for variables
+where a value can't be inferior to another one.
+
+
+TYPES
+
+```go
+type Env struct {
+	AddrAndPort            string
+	InstanceName           string
+	InstanceURL            string
+	DBType                 string
+	DBURL                  string
+	ContactEmail           string
+	TimeBetweenCleanups    int
+	DefaultLength          int
+	DefaultMaxLength       int
+	DefaultMaxCustomLength int
+	DefaultExpiryTime      int
+}
+```
+Env defines a structure for the env variables.
+
+AddrAndPort refers to the listening address and port of the instance,
+InstanceName refers to the name of the instance, InstanceURL refers to the
+URL of the instance, DBType refers to the type of the database (postgres
+or sqlite), DBURL refers to the connection string for the database,
+ContactEmail refers to the admin's contact email, TimeBetweenCleanups refers
+to the time between garbage collections, DefaultLength refers to the default
+length of generated strings for a short URL, DefaultMaxLength refers to the
+maximum length of generated strings for a short URL, DefaultMaxCustomLength
+refers to the maximum length of custom strings for a short URL,
+DefaultExpiryTime refers to the default expiry time of links records.
+
+```go
+func GetEnv(envFile string) Env
+```
+GetEnv returns the env variables read from .env or from exported env
+variables.
+
+It checks if there's an env file in the working directory, if not,
+it assumes env variables are exported. For each needed env variables,
+they are read using os.Getenv, if they are mendatory and not present,
+the program exits. Since they all are read as string, those that need to be
+integers are converted using strconv.Atoi. In the end, the env variables are
+gathered into a env.Env struct and checked using env.EnvCheck.
+
+```go
+func (env Env) EnvCheck() error
+```
+EnvCheck checks the values of the Env struct.
+
+InstanceName is checked for emptyness, InstanceURL is checked with a regexp
+for having http/https and trailing '/', DBType is checked for being either
+'postgres' or 'sqlite' with a regexp, DBURL is checked for emptyness,
+TimeBetweenCleanups is checked for being positive, DefaultLength is
+checked for being positive and not being superior to DefaultMaxLength,
+DefaultMaxCustomLength is checked for being positive and not being superior
+to DefaultMaxLength, DefaultMaxLength is checked for being positive,
+being superior or equal to DefaultLength and DefaultMaxCustomLength and for
+being inferior to 8000 DefaultExpiryTime is checked for being positive.
+
+## Package database
+
+Package database is used to handle the database connection and queries.
+
+FUNCTIONS
+
+```go
+func CreateLink(
+	database *sql.DB,
+	identifier uuid.UUID,
+	createdAt time.Time,
+	expireAt time.Time,
+	url, short, password string,
+) error
+```
+CreateLink inserts a link entry in the links table.
+
+An SQL statement is prepared, it will insert a record into the links table
+giving a uuid, a creation time, an expiration time, a url, a short and a
+password.
+
+```go
+func CreateLinksTable(database *sql.DB, maxShort int) error
+```
+CreateLinksTable creates the links table in the database.
+
+An SQL statement is prepared using the max short length as the max for the
+short column, the statement is then executed which should create the links
+table if it doesn't exist.
+
+```go
+func DBConnect(dbType, dbURL string) (*sql.DB, error)
+```
+DBConnect returns a pointer to a database connection.
+
+It connects to the database using sql.Open with the database type and the
+connection string, it then tests the connection before returning it.
+
+```go
+func GetHashByShort(db *sql.DB, short string) (string, error)
+```
+GetHashByShort gets a hash from a link entry by its value of the short
+column.
+
+```go
+func GetURLByShort(db *sql.DB, short string) (string, error)
+```
+GetURLByShort gets a link entry from the links table by its value of the
+short column.
+
+```go
+func RemoveExpiredLinks(db *sql.DB) error
+```
+RemoveExpiredLinks removes an expired link entry from the links table.
+
+## Package utils
+
+Package utils implements functions and structs that does not need their own
+package.
+
+FUNCTIONS
+
+```go
+func GenStr(length int, charset string) string
+```
+GenStr returns a string of a set length composed of a specific charset.
+
+It first creates a byte map of a set length, then, for the length of the
+map, select a random char from the charset to be added the map at the actual
+index of the iteration. After all is done, the map is converted into a
+string while being returned.
+
+
+TYPES
+
+```go
+type Configuration struct {
+	DB                     *sql.DB
+	InstanceName           string
+	InstanceURL            string
+	Version                string
+	AddrAndPort            string
+	DefaultShortLength     int
+	DefaultMaxShortLength  int
+	DefaultMaxCustomLength int
+	DefaultExpiryTime      int
+	ContactEmail           string
+	Static                 embed.FS
+}
+```
+Configuration defines what is going to be sent to the handlers.
+
+DB is a pointer to the database connection, InstanceName refers to the
+name of the reddlinks instance, InstanceURL refers to the public URL
+of the reddlinks instance, Version refers to the actual version of the
+reddlinks instance, AddrAndPort refers to the listening port and address
+of the reddlinks instance, DefaultShortLength refers to the default length
+of generated strings for a short URL, DefaultMaxShortLength refers to the
+maximum length of generated strings for a short URL, DefaultMaxCustomLength
+refers to the maximum length of custom strings for a short URL,
+DefaultExpiryTime refers to the default expiry time of links records,
+ContactEmail refers to an optional admin's contact email, Static contains
+the embedded static filesystem.
+
+```go
+func (conf Configuration) CollectGarbage() error
+```
+CollectGarbage deletes old expired entries in the database.
+
+It calls database.RemoveExpiredLinks which will delete expired links.
+As of now, the necessity of this function is questionable.
+
+```go
+type Parameters struct {
+	URL         string `json:"url"`
+	Length      int    `json:"length"`
+	Path        string `json:"customPath"`
+	ExpireAfter string `json:"expireAfter"`
+	ExpireDate  string `json:"expireDate"`
+	Password    string `json:"password"`
+}
+```
+Parameters defines the structure of the JSON payload that will be read from
+the user.
+
+URL is the URL to shorten, Length is the length of the string that will
+be generated, Path refers to the custom string used in the shortened URL,
+ExpireAfter refers the time from now after which the link will expire,
+ExpireDate refers to the exact expiration date for the link, Password refers
+to a password to protect a link from being accessed by anybody.
+
+```go
+func DecodeJSON(r *http.Request) (Parameters, error)
+```
+DecodeJSON returns a utils.Parameters struct that contains the decoded
+clients's JSON request.
+
+It creates a decoder using json.NewDecoder, using this decoder, the function
+decodes the client's JSON and store it in the utils.Parameters struct to
+then be returned. As of now, the necessity of keeping the function in utils
+rather json is questionable.
+
+## Package http
+
+Package http listen and serves clients using its handlers, there is a set of
+handlers for the REST API and a set of handlers for the front-facing website.
+
+VARIABLES
+
+```go
+var Templates *template.Template //nolint:gochecknoglobals
+```
+Templates is a global variables for the HTML templates.
+
+
+FUNCTIONS
+
+```go
+func HandlerReadiness(writer http.ResponseWriter, _ *http.Request)
+```
+HandlerReadiness sends a positive JSON response to indicate its readiness.
+
+```go
+func RenderTemplate(writer http.ResponseWriter, tmpl string, page *Page, code int)
+```
+RenderTemplate renders the templates using a given Page struct.
+
+It starts by setting the appropriate headers using http.Header.Set and
+http.WriteHeader, then the requested template is rendered using a given page
+struct using template.ExecuteTemplate.
+
+
+TYPES
+
+```go
+type Configuration utils.Configuration
+```
+Configuration redefines utils.Configuration to be used for methods within
+the package.
+
+```go
+func NewAdapter(configuration utils.Configuration) Configuration
+```
+NewAdapter returns a configuration to be used by Run and the handlers.
+Check utils.Configuration to know about these fields.
+
+```go
+func (conf Configuration) APICreateLink(
+	writer http.ResponseWriter,
+	req *http.Request,
+)
+```
+APICreateLink creates a link entry in the database using given json
+parameters.
+
+It firsts decodes the JSON payload from the client using utils.DecodeJSON,
+hen creates an adapter for links using links.NewAdapter then calls
+links.CreateLink to create a link entry giving it the deocded params, the
+information is then formatted and returned to the client with two versions,
+links.PassJSONLink if there's a password and links.SimpleJSONLink if there's
+not a password.
+
+```go
+func (conf Configuration) APIRedirectToURL(
+	writer http.ResponseWriter,
+	req *http.Request,
+)
+```
+APIRedirectToURL redirects the client to the URL corresponding to given
+shortened link.
+
+It first starts by getting the short from the request (GET /{short}),
+then it gets its password's hash using database.GetHashByShort, if there
+is one, it firsts checks if there's a json payload to get a password from,
+if not, redirect to /access handled by FrontAskForPassword which is going
+to ask for a password using a form. Once the JSON payload is decoded using
+utils.DecodeJSON, if there's a password, its hash will be compared to the
+hash corresponding to the short using argon2id.ComparePasswordAndHash, if
+it's the case, the client will be redirected. If there's no hash associated
+with the short, the client will be redirected.
+
+```go
+func (conf Configuration) FrontAskForPassword(writer http.ResponseWriter, req *http.Request)
+```
+FrontAskForPassword asks for a password to access a given shortened link.
+
+```go
+func (conf Configuration) FrontErrorPage(
+	writer http.ResponseWriter,
+	_ *http.Request,
+	code int,
+	errMsg string,
+)
+```
+FrontErrorPage returns an error page to the user using a given code and
+message with RenderTemplate.
+
+```go
+func (conf Configuration) FrontHandlerAdd(
+	writer http.ResponseWriter,
+	req *http.Request,
+)
+```
+FrontHandlerAdd displays the information about the newly added link to the
+user.
+
+It starts by gathering the form values given by the front page into
+a utils.Parameters struct, it then creates an adapter for links using
+links.NewAdapter then calls links.CreateLink to create a link entry giving
+it the deocded params, the information is then formatted and returned to the
+client on a web page.
+
+```go
+func (conf Configuration) FrontHandlerMainPage(writer http.ResponseWriter, _ *http.Request)
+```
+FrontHandlerMainPage displays the main page with a form used to shorten a
+link.
+
+An expiry date is created by adding DefaultExpiryTime to now, this date will
+be used as the default expiry date in the form.
+
+```go
+func (conf Configuration) FrontHandlerPrivacyPage(writer http.ResponseWriter, _ *http.Request)
+```
+FrontHandlerPrivacyPage displays the Privacy Policy page.
+
+```go
+func (conf Configuration) FrontHandlerRedirectToURL(
+	writer http.ResponseWriter,
+	req *http.Request,
+)
+```
+FrontHandlerRedirectToURL redirects the client to the URL corresponding to
+given shortened link.
+
+It starts by getting the hash of the short using database.GetHashByShort,
+then it gets the password from [FrontAskForPassword], it then
+compares the hash of the given password with the short's hash using
+argon2id.ComparePasswordAndHash, if the password matches, it uses
+database.GetURLByShort to get the URL to redirect to before redirect to said
+URL.
+
+```go
+func (conf Configuration) Run() error
+```
+Run starts configures the HTTP server and starts listening and serving.
+
+It starts by setting constants for the timeouts, after that, a filesystem is
+created for the assets, followed by the creation of a file server using the
+new filesystem. It is followed by the creation of a multiplexer which will
+handle the endpoints. GET /assets/ if for serving the assets, GET /status
+calls HandlerReadiness for health check, POST /add calls FrontHandlerAdd,
+which creates a link and displays the information in a browser, POST
+/access calls FrontHandlerRedirectToURL, which is used to access a password
+protected link, GET /privacy calls FrontHandlerPrivacyPage, which is used
+to display the privacy policy, GET / calls FrontHandlerMainPage, which is
+used to serve a form to shorten a link, GET /{short} calls APIRedirectToURL,
+which is used to access a url based on the give short, POST / calls
+APICreateLink, which is used to create a link record in the database.
+After the multiplexer is configured, the HTTP server needs to be configured
+with the address and port, the timeouts constants and the multiplexer as the
+handler. After the configuration is set, http.ListenAndServe is called.
+
+```go
+type Page struct {
+	InstanceTitle          string
+	InstanceURL            string
+	ShortenedLink          string
+	Short                  string
+	URL                    string
+	ExpireAt               string
+	Password               string
+	Error                  string
+	AddInfo                string
+	Version                string
+	DefaultShortLength     int
+	DefaultMaxShortLength  int
+	DefaultMaxCustomLength int
+	DefaultExpiryDate      string
+	ContactEmail           string
+}
+```
+Page defines the structure of what can be displayed on a page.
+
+InstanceTitle is the title of the instance, InstanceURL is the URL of the
+instance, ShortenedLink is the shortened URL, Short is the short path linked
+to the URL, URL is the URL to be shortened, ExpireAt is the formatted date
+of expiration of a link, Password is the password used by the user to create
+a link, Error is an error message, AddInfo is an information to be displayed
+to the user after link creation, Version is the version of reddlinks used by
+this instance, DefaultShortLength refers to the default length of generated
+strings for a short URL, DefaultMaxShortLength refers to the maximum length
+of generated strings for a short URL, DefaultMaxCustomLength refers to the
+maximum length of custom strings for a short URL, DefaultExpiryTime refers
+to the default expiry time of links records, DefaultExpiryDate refers to
+the default expiry date, ContactEmail refers to an optional admin's contact
+email.
+
+## Package links
+
+Package links handles links.
+
+TYPES
+
+```go
+type Configuration utils.Configuration
+```
+Configuration redefines utils.Configuration to be used for methods within
+the package.
+
+```go
+func NewAdapter(configuration utils.Configuration) Configuration
+```
+NewAdapter returns a configuration to be used by the link handling
+functions. Check utils.Configuration to know about these fields.
+
+```go
+func (conf Configuration) CreateLink(
+	params utils.Parameters,
+) (Link, int, string, string)
+```
+CreateLink returns a Link struct along with an HTTP code, optional
+information and an optional error code.
+
+It checks using a regexp if the URL from the payload has http/https
+as its protocol, it then checks the expiration time, if there is none,
+DefaultExpiryTime will be added to now, if there's one, the time will
+be parsed using atp.ParseDuration and this time will be added to now.
+If there's a specific expiration date provided, it will be used in priority.
+The length provided will be checked and fixed according to min and max
+settings. the custom path provided will be checked if there's one,
+endpoints and some characters are blacklisted, if the path exceeds the
+length of DefaultMaxCustomLength, it will be trimmed. If there's no custom
+path provided, a random one will generated using either DefaultShortLength
+or the provided length with utils.GenStr. If there's a password provided,
+it will be hashed using argon2id.CreateHash. After all is done,
+a link entry will be created in the database using database.CreateLink.
+If there's an error when creating a link entry using a generated short,
+it will be re-generated again and again until it works.
+
+```go
+type Link struct {
+	ExpireAt time.Time `json:"expireAt"`
+	URL      string    `json:"url"`
+	Short    string    `json:"short"`
+}
+```
+Link defines the structure of a link entry.
+
+ExpireAt is the date at which the link will expire, URL is the original URL,
+Short is the shortened path.
+
+```go
+type PassJSONLink struct {
+	ShortenedLink string `json:"shortenedLink"`
+	Password      string `json:"password"`
+	ExpireAt      string `json:"expireAt"`
+	URL           string `json:"url"`
+}
+```
+Link defines the structure of a link entry that will be served to the client
+in json.
+
+ShortenedLink is the full shortened link, Password is the password needed
+to access the url, ExpireAt is the formatted date at which the link will
+expire, URL is the original URL.
+
+```go
+type SimpleJSONLink struct {
+	ShortenedLink string `json:"shortenedLink"`
+	ExpireAt      string `json:"expireAt"`
+	URL           string `json:"url"`
+}
+```
+SimpleJSONLink defines the structure of a link entry that will be served to
+the client in json.
+
+ShortenedLink is the full shortened link, ExpireAt is the formatted date at
+which the link will expire, URL is the original URL.
+
+## Package json
+
+Package json is used to handle json responses to a client.
+
+FUNCTIONS
+
+```go
+func RespondWithError(writer http.ResponseWriter, code int, msg string)
+```
+RespondWithError sends the JSON the client along with the error code.
+
+```go
+func RespondWithJSON(writer http.ResponseWriter, code int, payload interface{})
+```
+RespondWithJSON sends a JSON response to a client, internal error if it
+can't.
+
+The JSON payload is Marshaled using json.Marshal, the proper header is
+then set along with the response code, the JSON message is then sent to the
+client.
+
+
+TYPES
+
+```go
+type ErrResponse struct {
+	Error string `json:"error"`
+}
+```
+ErrResponse defines a JSON structure for an error.
