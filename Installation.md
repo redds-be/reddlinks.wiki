@@ -21,7 +21,37 @@ Reddlinks is configured through environment variables, check `.env.example` for 
 
 You should read the section about [setting up the environment](#setting-up-the-environment) before continuing.
 
-🚧 WIP 🚧
+### Debian-based
+
+Grab the `.deb` file corresponding to your architecture from the [releases](https://github.com/redds-be/reddlinks/releases) page and run `dpkg -i` as `root`:
+
+```console
+# dpkg -i reddlinks_<version>_linux_<arch>.deb
+```
+
+### RHEL-based
+
+Grab the `.rpm` file corresponding to your architecture from the [releases](https://github.com/redds-be/reddlinks/releases) page and run `rpm -i` as `root`:
+
+```console
+# rpm -i reddlinks_<version>_linux_<arch>.rpm
+```
+
+### Alpine Linux
+
+Grab the `.apk` file corresponding to your architecture from the [releases](https://github.com/redds-be/reddlinks/releases) page and run `apk add` as `root`:
+
+```console
+# apk add --allow-untrusted reddlinks_<version>_linux_<arch>.apk
+```
+
+### Arch Linux
+
+Grab the `.pkg.tar.zst` file corresponding to your architecture from the [releases](https://github.com/redds-be/reddlinks/releases) page and run `pacman -U` as `root`:
+
+```console
+# pacman -U reddlinks_<version>_linux_<arch>.pkg.tar.zst
+```
 
 ## Go Install
 
@@ -69,7 +99,26 @@ This section describes how you can deploy reddlinks using `docker compose`. Plea
 
 ### Docker compose with official image
 
-🚧 WIP 🚧
+By default, the docker-compose file uses the port 8080 (- "8080:8080"), feel free to change it for a more convenient one.
+/!\ Only change the first part of the ports statement (ex: "8081:8080").
+
+To run reddlinks using `docker compose`, change directory to `docker/` and run:
+
+```console
+$ docker compose up
+```
+
+You can also use the `-d` option to run reddlinks as a daemon:
+
+```console
+$ docker compose up -d
+```
+
+In case of errors, you can use `docker compose logs -f` to see the logs (it is recommended to use it when you start reddlinks for the first time to see if everything works):
+
+```console
+$ docker compose -d && docker compose logs -f
+```
 
 ### Docker compose with Dockerfile
 
@@ -79,8 +128,8 @@ By default, the docker-compose file uses the port 8080 (- "8080:8080"), feel fre
 To build and run reddlinks using `docker compose`, change directory to `docker/` and run:
 
 ```console
-docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
-docker compose -f docker-compose.build.yml up
+$ docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
+$ docker compose -f docker-compose.build.yml up
 ```
 
 > Note: You could only use `docker compose -f docker-compose.build.yml up` if you don't want to display the version information.
@@ -88,8 +137,8 @@ docker compose -f docker-compose.build.yml up
 You can also use the `-d` option to run reddlinks as a daemon:
 
 ```console
-docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
-docker compose -f docker-compose.build.yml up -d
+$ docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
+$ docker compose -f docker-compose.build.yml up -d
 ```
 
 > Note: You could only use `docker compose -f docker-compose.build.yml up -d` if you don't want to display the version information.
@@ -97,8 +146,8 @@ docker compose -f docker-compose.build.yml up -d
 In case of errors, you can use `docker compose logs -f` to see the logs (it is recommended to use it when you start reddlinks for the first time to see if everything works):
 
 ```console
-docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
-docker compose -f docker-compose.build.yml up -d && docker compose logs -f
+$ docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
+$ docker compose -f docker-compose.build.yml up -d && docker compose logs -f
 ```
 
 > Note: You could only use `docker compose -f docker-compose.build.yml up -d && docker compose logs -f` if you don't want to display the version information.

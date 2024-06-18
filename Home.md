@@ -6,8 +6,6 @@ A simple link shortener written in go.
 
 </div>
 
-🚧 WIP 🚧
-
 ## Usage
 
 This section describes how to use reddlinks using the REST API:
