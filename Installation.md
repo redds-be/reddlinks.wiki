@@ -14,7 +14,7 @@ Reddlinks is configured through environment variables, check `.env.example` for 
 - `REDDLINKS_DB_PASSWORD=<password>`: postgres only, this the password of the user that has read/write permissions on the database. 
 - `REDDLINKS_DB_HOST=<host>`: postgres only, this the host on which postgres is running on, on a default install of postgres running on the same machine, it should be `localhost:5432`.
 - `REDDLINKS_DB_NAME=<db name>`: postgres only, this the name of the database on which the user has read/write permission on.
-- `REDDLINKS_DB_STRING<db string>`: If you are using postgres, uncomment it and leave it as it is as it will use the previously mentioned variables, although you can modify it if you want to use a socket instead of disable ssl. If you are using sqlite, just give the path of the database.
+- `REDDLINKS_DB_STRING=<db string>`: If you are using postgres, uncomment it and leave it as it is as it will use the previously mentioned variables, although you can modify it if you want to use a socket instead of disable ssl. If you are using sqlite, just give the path of the database.
 - `REDDLINKS_TIME_BETWEEN_DB_CLEANUPS=<time in minutes>`: This the time in minutes between each database cleanup, a longer time is better for performances but that means expired link would stay longer in the database than it should. And honestly, it doesn't cost that much resources unless you have the world's biggest database running on the world's worst computer.
 
 ## Binary Release
