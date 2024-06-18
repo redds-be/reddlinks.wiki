@@ -54,12 +54,12 @@ The binary will be inside the `build/` directory.
 If you want to use `go build` to compile reddlinks:
 
 ```console
-$ go build -ldflags="-X 'main.Version=$(git describe --tags)'"
+$ go build -ldflags="-X 'main.version=$(git describe --tags)'"
 ```
 
 The binary will be placed inside the root directory of the repository.
 
->Note: You can omit `-ldflags="-X 'main.Version=$(git describe --tags)'"` from the command, however, you won't get the proper version to display on the main page.
+>Note: You can omit `-ldflags="-X 'main.version=$(git describe --tags)'"` from the command, however, you won't get the proper version to display on the main page.
 
 ## Docker Compose
 
@@ -67,11 +67,11 @@ You should read the section about [setting up the environment](#setting-up-the-e
 
 This section describes how you can deploy reddlinks using `docker compose`. Please note that it is recommended to use postgres.
 
-### Official Image
+### Docker compose with official image
 
 🚧 WIP 🚧
 
-### Dockerfile
+### Docker compose with Dockerfile
 
 By default, the docker-compose file uses the port 8080 (- "8080:8080"), feel free to change it for a more convenient one.
 /!\ Only change the first part of the ports statement (ex: "8081:8080").
@@ -79,26 +79,26 @@ By default, the docker-compose file uses the port 8080 (- "8080:8080"), feel fre
 To build and run reddlinks using `docker compose`, change directory to `docker/` and run:
 
 ```console
-docker compose build --build-arg tag_version=$(git describe --tags)
-docker compose up
+docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
+docker compose -f docker-compose.build.yml up
 ```
 
-> Note: You could only use `docker compose up` if you don't want to display the version information.
+> Note: You could only use `docker compose -f docker-compose.build.yml up` if you don't want to display the version information.
 
 You can also use the `-d` option to run reddlinks as a daemon:
 
 ```console
-docker compose build --build-arg tag_version=$(git describe --tags)
-docker compose up -d
+docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
+docker compose -f docker-compose.build.yml up -d
 ```
 
-> Note: You could only use `docker compose up -d` if you don't want to display the version information.
+> Note: You could only use `docker compose -f docker-compose.build.yml up -d` if you don't want to display the version information.
 
 In case of errors, you can use `docker compose logs -f` to see the logs (it is recommended to use it when you start reddlinks for the first time to see if everything works):
 
 ```console
-docker compose build --build-arg tag_version=$(git describe --tags)
-docker compose up -d && docker compose logs -f
+docker compose -f docker-compose.build.yml build --build-arg tag_version=$(git describe --tags)
+docker compose -f docker-compose.build.yml up -d && docker compose logs -f
 ```
 
-> Note: You could only use `docker compose up -d && docker compose logs -f` if you don't want to display the version information.
+> Note: You could only use `docker compose -f docker-compose.build.yml up -d && docker compose logs -f` if you don't want to display the version information.
