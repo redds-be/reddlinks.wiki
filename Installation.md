@@ -19,7 +19,29 @@ Reddlinks is configured through environment variables, check `.env.example` for 
 
 ## Binary Release
 
-You should read the section about [setting up the environment](#setting-up-the-environment) before continuing.
+Binary releases ships with a `systemd` service, the working directory is `/opt/reddlinks/` and is owned by a user called `reddlinks`. In there you will find `.env` which is only readable and writable (0660) by the `reddlinks` user/group. You should modify `/opt/reddlinks/.env` according to the comments as well as the [setting up the environment](#setting-up-the-environment) section. If you are using an `sqlite` database, make sure to apply proper permissions (0660) to the database file after the first run. Here is the standard way to do it:
+
+```console
+# chmod 0660 /opt/reddlinks/<database name>
+```
+
+Once the configuration is done, you can start reddlinks by executing `systemctl start` as `root`:
+
+```console
+# systemctl start reddlinks.service
+```
+
+If everything works, you can execute `systemctl enable` as `root` to to start the service at each boot:
+
+```console
+# systemctl enable reddlinks.service
+```
+
+You can also enable and start reddlinks in one command by executing `systemctl enable --now` as `root`:
+
+```console
+# systemctl enable --now reddlinks.service
+```
 
 ### Debian-based
 
@@ -35,14 +57,6 @@ Grab the `.rpm` file corresponding to your architecture from the [releases](http
 
 ```console
 # rpm -i reddlinks_<version>_linux_<arch>.rpm
-```
-
-### Alpine Linux
-
-Grab the `.apk` file corresponding to your architecture from the [releases](https://github.com/redds-be/reddlinks/releases) page and run `apk add` as `root`:
-
-```console
-# apk add --allow-untrusted reddlinks_<version>_linux_<arch>.apk
 ```
 
 ### Arch Linux
