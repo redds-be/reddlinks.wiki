@@ -7,9 +7,9 @@ Package main is the package that will drive the program.
 VARIABLES
 
 ```go
-var Version string //nolint:gochecknoglobals
+var version string
 ```
-Version is a variable for the version set by ldflags.
+version is a variable for the version set by ldflags.
 
 ```go
 var embeddedStatic embed.FS
