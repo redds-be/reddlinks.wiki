@@ -50,6 +50,7 @@ var (
 	ErrInvalid              = errors.New("is invalid")
 	ErrInvalidOrUnsupported = errors.New("is invalid or unsupported")
 	ErrNullOrNegative       = errors.New("can't be null or negative")
+    ErrNegative             = errors.New("can't be negative")
 	ErrSuperior             = errors.New("can't be superior to")
 	ErrInferior             = errors.New("can't be inferior to")
 )
@@ -62,7 +63,8 @@ variables where a value couldn't be checked, ErrInvalid defines an error
 for variables where a value is invalid, ErrInvalidOrUnsupported defines
 an error for variables where a value is either invalid or unsupported,
 ErrNullOrNegative defines an error for variables where a value is either
-null or negative, ErrSuperior defines an error for variables where a value
+null or negative, ErrNegative defines an error for variables where a value is negative, 
+ErrSuperior defines an error for variables where a value
 can't be superior to another one, ErrInferior defines an error for variables
 where a value can't be inferior to another one.
 
@@ -75,6 +77,11 @@ type Env struct {
 	InstanceName           string
 	InstanceURL            string
 	DBType                 string
+	DBUser                 string
+	DBPass                 string
+	DBHost                 string
+	DBPort                 string
+	DBName                 string
 	DBURL                  string
 	ContactEmail           string
 	TimeBetweenCleanups    int
@@ -123,7 +130,7 @@ checked for being positive and not being superior to DefaultMaxLength,
 DefaultMaxCustomLength is checked for being positive and not being superior
 to DefaultMaxLength, DefaultMaxLength is checked for being positive,
 being superior or equal to DefaultLength and DefaultMaxCustomLength and for
-being inferior to 8000 DefaultExpiryTime is checked for being positive.
+being inferior to 8000 DefaultExpiryTime is checked for being null or positive.
 
 ## Package database
 
@@ -147,7 +154,7 @@ giving a uuid, a creation time, an expiration time, a url, a short and a
 password.
 
 ```go
-func CreateLinksTable(database *sql.DB, maxShort int) error
+func CreateLinksTable(database *sql.DB, dbType string, maxShort int) error
 ```
 CreateLinksTable creates the links table in the database.
 
@@ -179,6 +186,14 @@ short column.
 func RemoveExpiredLinks(db *sql.DB) error
 ```
 RemoveExpiredLinks removes an expired link entry from the links table.
+
+```go
+func updateLinksTable(database *sql.DB, dbType string, maxShort int) error
+```
+
+updateLinksTable updates some values of the links table, used to be able
+to change the max short length and to not break compatibility with older
+databases.
 
 ## Package utils
 
