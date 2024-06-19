@@ -1,20 +1,28 @@
 ## Setting up the environment
 
-Reddlinks is configured through environment variables, check `.env.example` for more details, if you are using docker, please check `docker/.env.example`. Reddlinks looks up for a `.env` file in its working directory, if there is none, it will take the variables from the current environment, here is a basic description of the needed variables, they are all required unless specified otherwise:
-- `REDDLINKS_LISTEN_ADDR=<ipv4/ipv6>:<port>`: Address and port on which the server will be listening on.
-- `REDDLINKS_DEF_SHORT_LENGTH=<default length>`: Default length of a shortened path.
-- `REDDLINKS_MAX_SHORT_LENGTH=<default max length>`: Default max length of a shortened path (Can't be changed after first run).
-- `REDDLINKS_MAX_CUSTOM_SHORT_LENGTH=<default max custom short length>`: Default max length of a customized short path.
-- `REDDLINKS_DEF_EXPIRY_TIME=<default expiry time in minutes>`: Default expiry time of a shortened link.
-- `REDDLINKS_INSTANCE_NAME=<name>`: Name of the instance (names with spaces aren't rendered properly).
+Reddlinks is configured through environment variables, check `.env.example` for more details, if you are using docker, please check `docker/.env.example`. Reddlinks looks up for a `.env` file in its working directory, if there is none, it will take the variables from the current environment, here is a basic description of the needed variables.
+
+### Mendatory Variables
+
 - `REDDLINKS_INSTANCE_URL=<http/https>://<sub.domain.tld>:<port>/`: Public FQDN of the instance, protocol and trailing / are mandatory.
-- `REDDLINKS_CONTACT_EMAIL=<email address>`: *Optional* Contact email address, an obfuscated format is recommended.
 - `REDDLINKS_DB_TYPE=<db type>`: Type/Name of the database engine, can only be `postgres` or `sqlite`
 - `REDDLINKS_DB_USERNAME=<username>`: postgres only, this is the username of the user that has read/write permissions on the database.
 - `REDDLINKS_DB_PASSWORD=<password>`: postgres only, this the password of the user that has read/write permissions on the database. 
-- `REDDLINKS_DB_HOST=<host>`: postgres only, this the host on which postgres is running on, on a default install of postgres running on the same machine, it should be `localhost:5432`.
+- `REDDLINKS_DB_HOST=<host>`: postgres only, this the host on which postgres is running on.
+- `REDDLINKS_DB_PORT=<port>`: postgres only, this the port on which postgres is running on.
 - `REDDLINKS_DB_NAME=<db name>`: postgres only, this the name of the database on which the user has read/write permission on.
-- `REDDLINKS_DB_STRING=<db string>`: If you are using postgres, uncomment it and leave it as it is as it will use the previously mentioned variables, although you can modify it if you want to use a socket instead of disable ssl. If you are using sqlite, just give the path of the database.
+- `REDDLINKS_DB_STRING=<db string>`: Mendatory for sqlite, optional for postgres.
+
+### Optional variables
+
+- `REDDLINKS_LISTEN_ADDR=<ipv4/ipv6>:<port>`: Address and port on which the server will be listening on. Defaults to `0.0.0.0:8080`.
+- `REDDLINKS_DEF_SHORT_LENGTH=<default length>`: Default length of a shortened path. Defaults to `3`.
+- `REDDLINKS_MAX_SHORT_LENGTH=<default max length>`: Default max length of a shortened path (Can't be changed after first run). Defaults to `12`.
+- `REDDLINKS_MAX_CUSTOM_SHORT_LENGTH=<default max custom short length>`: Default max length of a customized short path. Defaults to `12`.
+- `REDDLINKS_DEF_EXPIRY_TIME=<default expiry time in minutes>`: Default expiry time of a shortened link. Defaults to `2880`.
+- `REDDLINKS_INSTANCE_NAME=<name>`: Name of the instance (names with spaces aren't rendered properly). Defaults to `reddlinks`.
+- `REDDLINKS_CONTACT_EMAIL=<email address>`: Contact email address, an obfuscated format is recommended. Defaults to nothing.
+- `REDDLINKS_DB_STRING=<db string>`: Optional for postgres, mendatory for sqlite.
 - `REDDLINKS_TIME_BETWEEN_DB_CLEANUPS=<time in minutes>`: This the time in minutes between each database cleanup, a longer time is better for performances but that means expired link would stay longer in the database than it should. And honestly, it doesn't cost that much resources unless you have the world's biggest database running on the world's worst computer.
 
 ## Binary Release
