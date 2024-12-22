@@ -200,6 +200,14 @@ databases.
 Package utils implements functions and structs that does not need their own
 package.
 
+VARIABLES
+
+var (
+	ErrInvalidURLScheme = errors.New("URL scheme is invalid")
+	errInvalidHost      = errors.New("URL host is invalid")
+	ErrEmpty            = errors.New("can't be empty")
+)
+
 FUNCTIONS
 
 ```go
@@ -212,6 +220,15 @@ map, select a random char from the charset to be added the map at the actual
 index of the iteration. After all is done, the map is converted into a
 string while being returned.
 
+```go
+func IsURL(source string) error
+```
+IsURL verifies if an input string is a valid HTTP(s) URL.
+
+```go
+func TextToB64QR(content string) (string, error)
+```
+TextToB64QR transforms the source string into a base64 encoded QR.
 
 TYPES
 
@@ -281,6 +298,16 @@ It creates a decoder using json.NewDecoder, using this decoder, the function
 decodes the client's JSON and store it in the utils.Parameters struct to
 then be returned. As of now, the necessity of keeping the function in utils
 rather json is questionable.
+
+```go
+type emptyCloser struct {
+	io.Writer
+}
+```
+
+```go
+func (emptyCloser) Close() error
+```
 
 ## Package http
 
