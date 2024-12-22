@@ -10,7 +10,7 @@ A simple link shortener written in go.
 
 This section describes how to use reddlinks using the REST API:
 
-- [REST API](https://github.com/redds-be/reddlinks/wiki/Usage)
+- [REST API](https://github.com/redds-be/reddlinks/wiki/REST-API)
 
 Every needed information about using the front-facing website is present on the website itself.
 
