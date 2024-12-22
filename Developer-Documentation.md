@@ -202,11 +202,13 @@ package.
 
 VARIABLES
 
+```go
 var (
 	ErrInvalidURLScheme = errors.New("URL scheme is invalid")
 	errInvalidHost      = errors.New("URL host is invalid")
 	ErrEmpty            = errors.New("can't be empty")
 )
+```
 
 FUNCTIONS
 
