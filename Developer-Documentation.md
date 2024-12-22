@@ -401,6 +401,7 @@ func (conf Configuration) FrontErrorPage(
 	_ *http.Request,
 	code int,
 	errMsg string,
+        url string,
 )
 ```
 FrontErrorPage returns an error page to the user using a given code and
