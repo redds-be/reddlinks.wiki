@@ -112,6 +112,12 @@ REDDLINKS_TIME_BETWEEN_DB_CLEANUPS=<time in minutes>
 
 This the time in minutes between each database cleanup, a longer time is better for performances but that means expired link would stay longer in the database than it should. And honestly, it doesn't cost that much resources unless you have the world's biggest database running on the world's worst computer. Defaults to `1`.
 
+### Customizing HTML, CSS and JS
+
+Placing a directory called `custom_static/` in the working directory of `reddlinks` makes it use the HTML, CSS and JS inside of the `custom_static/` directory instead of the embedded assets.
+
+So as to not have to reverse engineer the templates and other assets, you can copy the `static/` dir from this repository and customize them from there. It is recommended to only make minor changes so as not to break `reddlinks`.
+
 ## Binary Release
 
 Binary releases ships with a `systemd` service, the working directory is `/opt/reddlinks/` and is owned by a user called `reddlinks`. In there you will find `.env` which is only readable and writable (0660) by the `reddlinks` user/group. You should modify `/opt/reddlinks/.env` according to the comments as well as the [setting up the environment](#setting-up-the-environment) section. If you are using an `sqlite` database, make sure to apply proper permissions (0660) to the database file after the first run. Here is the standard way to do it:
