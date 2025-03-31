@@ -432,15 +432,33 @@ type PageParameters struct {
 
 # json
 
-Package json is used to handle json responses to a client.
+```go
+import "command-line-arguments"
+```
+
+Package json provides utilities for handling JSON HTTP responses.
 
 ## Index
 
+- [Variables](<#variables>)
 - [func RespondWithError\(writer http.ResponseWriter, code int, msg string\)](<#RespondWithError>)
 - [func RespondWithJSON\(writer http.ResponseWriter, code int, payload interface\{\}\)](<#RespondWithJSON>)
 - [type ErrResponse](<#ErrResponse>)
 - [type InfoResponse](<#InfoResponse>)
 
+
+## Variables
+
+<a name="bufferPool"></a>bufferPool creates a sync.Pool for reusing byte buffers during JSON marshaling.
+
+```go
+var bufferPool = sync.Pool{
+    New: func() interface{} {
+
+        return new(bytes.Buffer)
+    },
+}
+```
 
 <a name="RespondWithError"></a>
 ## func [RespondWithError](<https://github.com/redds-be/reddlinks/blob/main/internal/json/json.go#L41>)
@@ -449,23 +467,33 @@ Package json is used to handle json responses to a client.
 func RespondWithError(writer http.ResponseWriter, code int, msg string)
 ```
 
-RespondWithError sends the JSON the client along with the error code.
+RespondWithError sends a standardized error response to the client. It formats the error message with the HTTP status code and sends it as JSON.
+
+Parameters:
+
+- writer: The HTTP response writer to send the response through
+- code: The HTTP status code to return
+- msg: The error message to include in the response
 
 <a name="RespondWithJSON"></a>
-## func [RespondWithJSON](<https://github.com/redds-be/reddlinks/blob/main/internal/json/json.go#L49>)
+## func [RespondWithJSON](<https://github.com/redds-be/reddlinks/blob/main/internal/json/json.go#L51>)
 
 ```go
 func RespondWithJSON(writer http.ResponseWriter, code int, payload interface{})
 ```
 
-RespondWithJSON sends a JSON response to a client, internal error if it can't.
+RespondWithJSON marshals the provided payload into JSON and sends it to the client.
 
-The JSON payload is Marshaled using [json.Marshal](<https://pkg.go.dev/encoding/json/#Marshal>), the proper header is then set along with the response code, the JSON message is then sent to the client.
+Parameters:
+
+- writer: The HTTP response writer to send the response through
+- code: The HTTP status code to return
+- payload: The data structure to marshal and send as JSON
 
 <a name="ErrResponse"></a>
-## type [ErrResponse](<https://github.com/redds-be/reddlinks/blob/main/internal/json/json.go#L28-L30>)
+## type [ErrResponse](<https://github.com/redds-be/reddlinks/blob/main/internal/json/json.go#L22-L24>)
 
-ErrResponse defines a JSON structure for an error.
+ErrResponse defines a standardized structure for error messages.
 
 ```go
 type ErrResponse struct {
@@ -474,16 +502,16 @@ type ErrResponse struct {
 ```
 
 <a name="InfoResponse"></a>
-## type [InfoResponse](<https://github.com/redds-be/reddlinks/blob/main/internal/json/json.go#L33-L38>)
+## type [InfoResponse](<https://github.com/redds-be/reddlinks/blob/main/internal/json/json.go#L27-L32>)
 
-InfoResponse defines a JSON structure for info on a shortened url.
+InfoResponse defines the structure for URL shortener information responses.
 
 ```go
 type InfoResponse struct {
-    DstURL    string `json:"dstUrl"`
-    Short     string `json:"short"`
-    CreatedAt string `json:"createdAt"`
-    ExpiresAt string `json:"expiresAt"`
+    DstURL    string `json:"dstUrl"`    // The destination URL that the short URL redirects to
+    Short     string `json:"short"`     // The shortened URL identifier
+    CreatedAt string `json:"createdAt"` // Timestamp when the shortened URL was created
+    ExpiresAt string `json:"expiresAt"` // Timestamp when the shortened URL will expire
 }
 ```
 
