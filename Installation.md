@@ -232,7 +232,7 @@ $ docker compose up -d
 In case of errors, you can use `docker compose logs -f` to see the logs (it is recommended to use it when you start reddlinks for the first time to see if everything works):
 
 ```console
-$ docker compose -d && docker compose logs -f
+$ docker compose up -d && docker compose logs -f
 ```
 
 ### Docker compose with Dockerfile
